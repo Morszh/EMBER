@@ -1,0 +1,16 @@
+import Foundation
+let a = UUID(), b = UUID(), c = UUID()
+var q = PlayQueue()
+assert(q.advance(mode: .off, automatic: true) == nil)
+q.reset([a,b,c,a], selected: a, shuffle: false)
+assert(q.ids == [a,b,c]); assert(q.current == a)
+assert(q.advance(mode: .one, automatic: true) == a)
+assert(q.advance(mode: .one, automatic: false) == b)
+assert(q.previous() == a); assert(q.previous() == a)
+assert(q.advance(mode: .off, automatic: false) == b)
+assert(q.advance(mode: .off, automatic: true) == c)
+assert(q.advance(mode: .off, automatic: true) == nil)
+assert(q.advance(mode: .all, automatic: true) == a)
+for _ in 0..<100 { q.reset([a,b,c], selected: b, shuffle: true); assert(q.current == b); assert(Set(q.ids) == Set([a,b,c])); assert(q.ids.count == 3) }
+assert(RepeatMode.off.next == .all && RepeatMode.all.next == .one && RepeatMode.one.next == .off)
+print("Queue tests passed (repeat, previous, next, empty queue, shuffle, deduplication)")
