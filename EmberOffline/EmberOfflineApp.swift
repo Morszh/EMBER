@@ -1,6 +1,35 @@
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 
-    
-  
+private let ember = Color(red: 1, green: 0.39, blue: 0.27)
+private let emberBackground = Color(red: 0.07, green: 0.07, blue: 0.10)
+
+@main @MainActor struct EmberOfflineApp: App {
+    @StateObject private var player = Player()
+    var body: some Scene { WindowGroup { LibraryView().environmentObject(player).preferredColorScheme(.dark) } }
+}
+
+struct LibraryView: View {
+    @EnvironmentObject private var player: Player
+    @State private var search = ""
+    @State private var group = ""
+    @State private var importPresented = false
+    @State private var playerPresented = false
+    @State private var helpPresented = false
+    @State private var deleting: Track?
+    private var groups: [String] { Array(Set(player.tracks.map(\.group))).sorted() }
+    private var visible: [Track] { player.tracks.filter { (group.isEmpty || $0.group == group) && (search.isEmpty || "\($0.title) \($0.artist)".localizedCaseInsensitiveContains(search)) } }
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("E M B E R").font(.system(size: 13, weight: .heavy)).foregroundStyle(ember)
+                        Text("Your music.").font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        Text("OFFLINE LIBRARY · \(player.tracks.count) TRACKS").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Spacer()
                     Button { importPresented = true } label: { Image(systemName: "plus").font(.title2.weight(.semibold)).frame(width: 48, height: 48).background(ember, in: Circle()).foregroundStyle(.black) }.accessibilityLabel("Import audio").disabled(player.importing)
                 }.padding(.horizontal, 20).padding(.top, 10)
                 HStack(spacing: 10) {
@@ -129,3 +158,4 @@ struct NowPlaying: View {
     }
 }
 
+func formatTime(_ value: Double) -> String { let seconds = value.isFinite ? max(0, Int(min(value, 10000000))) : 0; return String(format: "%d:%02d", seconds / 60, seconds % 60) }
